@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧社区医疗健康管理系统 - 登录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #0d8468 0%, #16a085 25%, #1abc9c 50%, #148f77 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        /* 背景装饰圆 */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            top: -200px; right: -150px;
+        }
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 50%;
+            bottom: -100px; left: -100px;
+        }
+
+        .container {
+            display: flex;
+            width: 960px;
+            height: 580px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* 左侧品牌区 */
+        .brand-panel {
+            width: 440px;
+            background: linear-gradient(160deg, #0d8468, #1abc9c);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px;
+            text-align: center;
+        }
+        .brand-panel .logo-icon {
+            width: 90px; height: 90px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 48px;
+            margin-bottom: 25px;
+        }
+        .brand-panel h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+        .brand-panel .subtitle {
+            font-size: 14px;
+            opacity: 0.85;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .brand-panel .features {
+            text-align: left;
+            font-size: 13px;
+            opacity: 0.8;
+            line-height: 2;
+        }
+        .brand-panel .features span { margin-right: 6px; }
+
+        /* 右侧登录区 */
+        .login-panel {
+            width: 520px;
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .login-panel h2 {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 6px;
+        }
+        .login-panel .desc {
+            font-size: 13px;
+            color: #95a5a6;
+            margin-bottom: 35px;
+        }
+        .form-group {
+            margin-bottom: 22px;
+            position: relative;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 7px;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            border: 2px solid #e8ecf1;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            outline: none;
+            background: #fafbfc;
+        }
+        .form-group input:focus {
+            border-color: #1abc9c;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(26,188,156,0.1);
+        }
+        .form-group .input-icon {
+            position: absolute;
+            left: 15px; bottom: 16px;
+            font-size: 18px;
+            color: #b0b8c1;
+        }
+        .btn-login {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #1abc9c, #0d8468);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(26,188,156,0.4);
+        }
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .hint {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #aaa;
+        }
+        .hint b { color: #666; }
+        .btn-link {
+            padding: 10px; background: none; border: 2px solid #dce6f0;
+            border-radius: 10px; font-size: 13px; cursor: pointer;
+            color: #555; transition: all 0.2s;
+        }
+        .btn-link:hover { border-color: #1abc9c; color: #1abc9c; background: #f0fdf8; }
+        .btn-link-del {
+            padding: 10px; background: none; border: 2px solid #f0d0d0;
+            border-radius: 10px; font-size: 13px; cursor: pointer;
+            color: #c0392b; transition: all 0.2s;
+        }
+        .btn-link-del:hover { border-color: #e74c3c; background: #fef5f5; }
+        .overlay-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .overlay-btns button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 600; }
+        .btn-confirm { background: #27ae60; color: #fff; }
+        .btn-confirm:hover { background: #219a52; }
+        .btn-confirm.danger { background: #e74c3c; }
+        .btn-confirm.danger:hover { background: #c0392b; }
+        .btn-cancel { background: #eee; color: #555; }
+        .btn-cancel:hover { background: #ddd; }
+        .form-msg { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
+        .form-msg.ok { display:block; background:#d4edda; color:#155724; }
+        .form-msg.err { display:block; background:#f8d7da; color:#721c24; }
+
+        /* 结果弹窗 */
+        .result-overlay {
+            display: none;
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            align-items: center; justify-content: center;
+        }
+        .result-overlay.show { display: flex; }
+        .result-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 35px;
+            width: 540px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .result-card h3 { color: #2c3e50; margin-bottom: 8px; }
+        .result-card .status {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.fail { background: #f8d7da; color: #721c24; }
+        .result-card .token-box {
+            background: #f7f9fc;
+            border: 1px solid #e1e8f0;
+            border-radius: 8px;
+            padding: 14px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            color: #333;
+            margin-bottom: 12px;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+        .result-card .info-row {
+            display: flex; justify-content: space-between;
+            padding: 8px 0; border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+        .result-card .info-row .key { color: #888; }
+        .result-card .info-row .val { color: #333; font-weight: 500; }
+        .btn-close {
+            display: block; width: 100%; padding: 12px;
+            margin-top: 20px;
+            background: #1abc9c; color: #fff;
+            border: none; border-radius: 8px;
+            font-size: 14px; cursor: pointer;
+        }
+        .btn-close:hover { background: #16a085; }
+
+        /* 加载动画 */
+        .spinner {
+            display: inline-block;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 底部 Nacos 状态 */
+        .nacos-status {
+            margin-top: 22px;
+            padding: 14px;
+            background: #f0fdf8;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #0d8468;
+            text-align: center;
+            border: 1px solid #c8f0e3;
+        }
+        .nacos-status .dot {
+            display: inline-block; width: 8px; height: 8px;
+            background: #1abc9c; border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 左侧品牌区 -->
+    <div class="brand-panel">
+        <div class="logo-icon">🏥</div>
+        <h1>智慧社区医疗</h1>
+        <p class="subtitle">分布式医疗健康管理系统<br>SpringBoot 3 + Spring Cloud Alibaba</p>
+        <div class="features">
+            <div><span>✅</span> 微服务架构 · 7大核心模块</div>
+            <div><span>🔐</span> JWT 无状态认证</div>
+            <div><span>📡</span> Nacos 服务注册与发现</div>
+            <div><span>⚡</span> Redis 缓存加速</div>
+            <div><span>🌐</span> Spring Cloud Gateway 统一网关</div>
+            <div><span>📋</span> 63个 RESTful API 接口</div>
+        </div>
+    </div>
+
+    <!-- 右侧登录区 -->
+    <div class="login-panel">
+        <h2>👤 系统登录</h2>
+        <p class="desc">请输入账号密码登录系统</p>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>用户名</label>
+                <span class="input-icon">👤</span>
+                <input type="text" id="username" value="superadmin" placeholder="请输入用户名" required>
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <span class="input-icon">🔒</span>
+                <input type="password" id="password" value="admin123" placeholder="请输入密码" required>
+            </div>
+            <button type="submit" class="btn-login" id="loginBtn">
+                登 录 系 统
+            </button>
+        </form>
+        <p class="hint">测试账号：<b>superadmin</b> / <b>admin123</b> ｜ 医生：<b>doctor01</b> / <b>doctor123</b></p>
+
+        <!-- 注册 / 注销按钮 -->
+        <div style="display:flex;gap:12px;margin-top:8px;">
+            <button class="btn-link" onclick="openRegister()" style="flex:1;">📝 注册账号</button>
+            <button class="btn-link-del" onclick="openDeleteAccount()" style="flex:1;">🗑️ 注销账号</button>
+        </div>
+
+        <!-- Nacos 状态 -->
+        <div class="nacos-status">
+            <span class="dot"></span>
+            注册中心 Nacos：<span id="nacosStatus">检测中...</span> |
+            服务实例：<span id="nacosCount">-</span> 个
+        </div>
+    </div>
+</div>
+
+<!-- 结果弹窗 -->
+<div class="result-overlay" id="resultOverlay">
+    <div class="result-card" id="resultCard"></div>
+</div>
+
+<script>
+// 检查 Nacos 状态
+async function checkNacos() {
+    try {
+        const resp = await fetch('http://localhost:8848/nacos/v2/ns/upgrade/ops/metrics', { mode: 'no-cors' });
+        document.getElementById('nacosStatus').textContent = '运行中';
+        document.getElementById('nacosStatus').style.color = '#0d8468';
+    } catch(e) {
+        // Nacos 端口不通时尝试另一种检测
+        try {
+            const resp = await fetch('http://localhost:8080/actuator/health', { mode: 'no-cors' });
+            document.getElementById('nacosStatus').textContent = '通过网关连接正常';
+            document.getElementById('nacosStatus').style.color = '#0d8468';
+        } catch(e2) {
+            document.getElementById('nacosStatus').textContent = '未连接';
+            document.getElementById('nacosStatus').style.color = '#e74c3c';
+        }
+    }
+    // 统计服务数
+    try {
+        const resp = await fetch('http://localhost:8848/nacos/v1/ns/service/list?pageNo=1&pageSize=20&namespaceId=public');
+        // 由于跨域可能失败，这里做兜底
+    } catch(e) {}
+}
+checkNacos();
+setInterval(checkNacos, 10000);
+
+// 登录处理
+async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>登录中...';
+
+    try {
+        const resp = await fetch('http://localhost:8080/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const data = await resp.json();
+
+        if (data.code === 200 && data.data) {
+            // 登录成功 → 存储 Token → 判断跳转目标
+            localStorage.setItem('health_token', data.data.token);
+            localStorage.setItem('health_user', JSON.stringify({
+                username: data.data.username,
+                realName: data.data.realName,
+                userId: data.data.userId
+            }));
+
+            // 判断跳转：superadmin → 管理后台，hxz/其他注册用户 → 主界面
+            let redirectUrl;
+            if (username === 'superadmin') {
+                redirectUrl = 'admin.html';   // 管理员 → 管理后台
+            } else {
+                redirectUrl = 'index.html';   // 普通用户 → 主界面
+            }
+            showSuccessAndRedirect(data, redirectUrl);
+        } else {
+            showResult(data, username);
+        }
+    } catch(err) {
+        showResult({ code: -1, message: '网络错误：无法连接到服务器。请确保 Gateway (8080) 和 health-auth (8081) 已启动。' }, username);
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '登 录 系 统';
+}
+
+function showSuccessAndRedirect(data, targetUrl) {
+    const overlay = document.getElementById('resultOverlay');
+    const card = document.getElementById('resultCard');
+    const d = data.data;
+    const isAdmin = (d.username === 'superadmin');
+    const destLabel = isAdmin ? '管理后台 (Nacos)' : '系统主界面';
+
+    card.innerHTML = `
+        <div style="text-align:center;">
+            <div style="font-size:60px;margin-bottom:16px;">✅</div>
+            <h3 style="color:#155724;">登录成功</h3>
+            <p style="color:#666;margin:10px 0;">
+                ${isAdmin ? '👑 管理员 ' : '👤 '}${d.realName || d.username}，欢迎回来！
+            </p>
+            <p style="color:#999;font-size:13px;">
+                正在跳转到${destLabel}...
+            </p>
+            <div style="margin-top:16px;">
+                <div class="spinner" style="border-color:#1abc9c;border-top-color:#0d8468;width:24px;height:24px;"></div>
+            </div>
+        </div>
+    `;
+    overlay.classList.add('show');
+
+    setTimeout(() => {
+        window.location.href = targetUrl;
+    }, 1500);
+}
+
+function showResult(data, username) {
+    const overlay = document.getElementById('resultOverlay');
+    const card = document.getElementById('resultCard');
+
+    const isSuccess = data.code === 200;
+    const statusClass = isSuccess ? 'success' : 'fail';
+    const statusText = isSuccess ? '✅ 认证成功' : '❌ 认证失败';
+
+    let html = `<h3>🔐 认证结果</h3>`;
+    html += `<span class="status ${statusClass}">${statusText}</span>`;
+
+    if (isSuccess && data.data) {
+        const d = data.data;
+        html += `<div class="info-row"><span class="key">用户名</span><span class="val">${d.username || username}</span></div>`;
+        html += `<div class="info-row"><span class="key">姓名</span><span class="val">${d.realName || '-'}</span></div>`;
+        html += `<div class="info-row"><span class="key">用户ID</span><span class="val">${d.userId || '-'}</span></div>`;
+        html += `<div class="info-row"><span class="key">认证方式</span><span class="val">JWT (JSON Web Token)</span></div>`;
+        html += `<div class="info-row"><span class="key">算法</span><span class="val">HMAC-SHA512</span></div>`;
+        html += `<div class="info-row"><span class="key">有效期</span><span class="val">24 小时</span></div>`;
+        html += `<div style="margin-top:16px;font-size:13px;color:#888;">📋 JWT Token：</div>`;
+        html += `<div class="token-box">${d.token}</div>`;
+        html += `<div style="font-size:12px;color:#aaa;margin-top:4px;">后续请求在 Header 中携带：<code>Authorization: Bearer &lt;Token&gt;</code></div>`;
+
+        // 认证流程说明
+        html += `<div style="margin-top:16px;padding:12px;background:#f0fdf8;border-radius:8px;font-size:12px;color:#0d8468;">`;
+        html += `<b>🔍 认证流程：</b><br>`;
+        html += `1️⃣ 用户提交用户名/密码 → <b>Gateway (8080)</b> 路由到 <b>health-auth (8081)</b><br>`;
+        html += `2️⃣ AuthServiceImpl 查询 <b>sys_user</b> 表（优先 Redis 缓存）<br>`;
+        html += `3️⃣ <b>BCryptPasswordEncoder</b> 验证密码哈希<br>`;
+        html += `4️⃣ <b>JwtUtil</b> 生成 Token → 缓存到 <b>Redis</b><br>`;
+        html += `5️⃣ 返回 Token 给客户端，后续请求携带 Token 即可`;
+        html += `</div>`;
+    } else {
+        html += `<div class="info-row"><span class="key">错误码</span><span class="val">${data.code}</span></div>`;
+        html += `<div class="info-row"><span class="key">错误信息</span><span class="val" style="color:#e74c3c;">${data.message}</span></div>`;
+        html += `<div style="margin-top:16px;padding:12px;background:#fff3cd;border-radius:8px;font-size:12px;color:#856404;">`;
+        html += `💡 可能原因：<br>`;
+        html += `• 用户名或密码错误<br>`;
+        html += `• Gateway (8080) 或 health-auth (8081) 未启动<br>`;
+        html += `• 数据库连接异常<br>`;
+        html += `• 账号已被禁用`;
+        html += `</div>`;
+    }
+
+    html += `<button class="btn-close" onclick="closeResult()">关 闭</button>`;
+    card.innerHTML = html;
+    overlay.classList.add('show');
+}
+
+function closeResult() {
+    document.getElementById('resultOverlay').classList.remove('show');
+}
+// ====== 注册账号弹窗 ======
+function openRegister() {
+    const overlay = document.getElementById('resultOverlay');
+    const card = document.getElementById('resultCard');
+    card.innerHTML = `
+        <h3>📝 注册新账号</h3>
+        <div style="margin-top:16px;">
+            <div class="form-group"><label>用户名</label><input type="text" id="regUser" placeholder="请输入用户名"></div>
+            <div class="form-group"><label>密码</label><input type="password" id="regPwd" placeholder="请输入密码"></div>
+            <div class="form-group"><label>真实姓名</label><input type="text" id="regName" placeholder="请输入真实姓名"></div>
+            <div class="form-group"><label>手机号</label><input type="text" id="regPhone" placeholder="请输入手机号"></div>
+            <div class="form-msg" id="regMsg"></div>
+        </div>
+        <div class="overlay-btns">
+            <button class="btn-cancel" onclick="closeResult()">取消</button>
+            <button class="btn-confirm" onclick="doRegister()">确认注册</button>
+        </div>
+    `;
+    overlay.classList.add('show');
+}
+
+async function doRegister() {
+    const username = document.getElementById('regUser').value.trim();
+    const password = document.getElementById('regPwd').value.trim();
+    const realName = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const msgEl = document.getElementById('regMsg');
+
+    if (!username || !password) {
+        msgEl.className = 'form-msg err'; msgEl.textContent = '用户名和密码不能为空'; return;
+    }
+
+    try {
+        const resp = await fetch('http://localhost:8080/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, realName, phone })
+        });
+        const data = await resp.json();
+        if (data.code === 200) {
+            msgEl.className = 'form-msg ok'; msgEl.textContent = '✅ 注册成功！用户名：' + username;
+        } else {
+            msgEl.className = 'form-msg err'; msgEl.textContent = '❌ ' + data.message;
+        }
+    } catch(e) {
+        msgEl.className = 'form-msg err'; msgEl.textContent = '网络错误，请检查服务是否启动';
+    }
+}
+
+// ====== 注销账号弹窗 ======
+function openDeleteAccount() {
+    const overlay = document.getElementById('resultOverlay');
+    const card = document.getElementById('resultCard');
+    card.innerHTML = `
+        <h3>🗑️ 注销账号</h3>
+        <p style="color:#888;font-size:13px;margin-top:8px;">请输入要注销的账号信息，此操作不可撤销。</p>
+        <div style="margin-top:16px;">
+            <div class="form-group"><label>用户名</label><input type="text" id="delUser" placeholder="请输入要注销的用户名"></div>
+            <div class="form-group"><label>密码（验证身份）</label><input type="password" id="delPwd" placeholder="请输入密码确认"></div>
+            <div class="form-group"><label>用户ID</label><input type="text" id="delId" placeholder="请输入要删除的用户ID"></div>
+            <div style="padding:8px 12px;background:#fff9e6;border-radius:6px;font-size:12px;color:#856404;">💡 提示：superadmin的ID为1，doctor01的ID为2</div>
+            <div class="form-msg" id="delMsg"></div>
+        </div>
+        <div class="overlay-btns">
+            <button class="btn-cancel" onclick="closeResult()">取消</button>
+            <button class="btn-confirm danger" onclick="doDeleteAccount()">确认注销</button>
+        </div>
+    `;
+    overlay.classList.add('show');
+}
+
+async function doDeleteAccount() {
+    const id = document.getElementById('delId').value.trim();
+    const msgEl = document.getElementById('delMsg');
+
+    if (!id) { msgEl.className = 'form-msg err'; msgEl.textContent = '请输入用户ID'; return; }
+
+    // 先登录验证身份
+    const username = document.getElementById('delUser').value.trim();
+    const password = document.getElementById('delPwd').value.trim();
+
+    try {
+        // 步骤1：登录获取Token
+        const loginResp = await fetch('http://localhost:8080/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const loginData = await loginResp.json();
+        if (loginData.code !== 200) {
+            msgEl.className = 'form-msg err';
+            msgEl.textContent = '身份验证失败：' + loginData.message;
+            return;
+        }
+
+        // 步骤2：用Token删除用户
+        const token = loginData.data.token;
+        const delResp = await fetch('http://localhost:8080/auth/user/' + id, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const delData = await delResp.json();
+        if (delData.code === 200) {
+            msgEl.className = 'form-msg ok';
+            msgEl.textContent = '✅ 账号 ' + username + '(ID:' + id + ') 已成功注销';
+        } else {
+            msgEl.className = 'form-msg err';
+            msgEl.textContent = '❌ ' + delData.message;
+        }
+    } catch(e) {
+        msgEl.className = 'form-msg err';
+        msgEl.textContent = '网络错误，请检查服务是否启动';
+    }
+}
+
+// 点击遮罩关闭
+document.getElementById('resultOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeResult();
+});
+</script>
+</body>
+</html>

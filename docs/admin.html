@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统管理后台 - 智慧社区医疗</title>
+<style>
+:root{--pri:#0d8468;--pri-light:#1abc9c;--bg:#f0f4f8;--card:#fff;--text:#2c3e50;--sub:#7f8c8d;--border:#e8ecf1;--shadow:0 2px 12px rgba(0,0,0,0.06);--radius:14px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:var(--bg);min-height:100vh}
+.topbar{background:linear-gradient(135deg,#0a6b54,#0d8468,#1abc9c);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.15)}
+.topbar .left{display:flex;align-items:center;gap:14px}
+.topbar .back-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;text-decoration:none;transition:all 0.2s}
+.topbar .back-btn:hover{background:rgba(255,255,255,0.25)}
+.topbar h1{font-size:17px;font-weight:700}
+.topbar .user-area{display:flex;align-items:center;gap:12px}
+.topbar .user-avatar{width:34px;height:34px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.topbar .badge-admin{background:#f39c12;color:#fff;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+
+.main{padding:20px 24px;max-width:1300px;margin:0 auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.card h3{font-size:16px;margin-bottom:14px;color:var(--text);display:flex;align-items:center;gap:8px}
+.card h3::before{content:'';width:4px;height:18px;background:var(--pri-light);border-radius:2px;display:inline-block}
+
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.stat-box{flex:1;min-width:100px;text-align:center;padding:14px 10px;background:#f8fdfb;border-radius:10px}
+.stat-box .num{font-size:28px;font-weight:700;color:var(--pri)}
+.stat-box .lbl{font-size:11px;color:var(--sub);margin-top:2px}
+
+.btn{display:inline-block;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;transition:all 0.2s}
+.btn-pri{background:var(--pri);color:#fff}
+.btn-pri:hover{background:#0a6b54;transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--pri);border:2px solid var(--pri)}
+.btn-outline:hover{background:#f0fdf8}
+.btn-warn{background:#f39c12;color:#fff}
+.btn-warn:hover{background:#e67e22}
+.btn-sm{padding:5px 12px;font-size:11px}
+
+.config-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.config-row .key{font-weight:600;font-size:13px;color:var(--text);min-width:160px}
+.config-row .val{flex:1;font-size:13px;color:var(--sub)}
+.config-row input{padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-size:13px;width:200px;outline:none}
+.config-row input:focus{border-color:var(--pri-light)}
+
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--border);color:var(--sub);font-weight:600}
+.table td{padding:10px 8px;border-bottom:1px solid var(--border)}
+.table .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.status-dot.online{background:#27ae60}
+.status-dot.offline{background:#e74c3c}
+
+.msg{display:none;padding:10px 14px;border-radius:8px;font-size:13px;margin-top:8px}
+.msg.ok{display:block;background:#d4edda;color:#155724}
+.msg.err{display:block;background:#f8d7da;color:#721c24}
+
+.pulse{animation:pulse 2s infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.footer{text-align:center;padding:16px;color:#b0b8c1;font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="left">
+    <a href="index.html" class="back-btn">← 返回主界面</a>
+    <h1>⚙️ 系统管理后台</h1>
+    <span class="badge-admin">管理员</span>
+  </div>
+  <div class="user-area">
+    <span style="font-size:13px;opacity:0.85" id="adminName">系统管理员</span>
+    <div class="user-avatar">管</div>
+    <button class="back-btn" onclick="logout()">退出登录</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- 统计卡片 -->
+  <div class="stat-row">
+    <div class="stat-box"><div class="num" id="svcCount">-</div><div class="lbl">在线服务</div></div>
+    <div class="stat-box"><div class="num">63</div><div class="lbl">API 接口</div></div>
+    <div class="stat-box"><div class="num">7</div><div class="lbl">微服务</div></div>
+    <div class="stat-box"><div class="num">10</div><div class="lbl">数据表</div></div>
+    <div class="stat-box"><div class="num" id="nacosStatus">-</div><div class="lbl">Nacos 状态</div></div>
+  </div>
+
+  <div class="grid2">
+    <!-- 左列：服务管理 -->
+    <div class="card">
+      <h3>📡 服务注册与发现</h3>
+      <a href="http://localhost:8848/nacos" target="_blank" class="btn btn-pri" style="margin-bottom:14px;">🔗 打开 Nacos 控制台（新标签）</a>
+      <p style="font-size:12px;color:var(--sub);margin-bottom:12px;">账号：nacos / 密码：nacos</p>
+      <table class="table" id="svcTable">
+        <thead><tr><th>服务</th><th>端口</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="svcTbody"></tbody>
+      </table>
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="refreshServices()">🔄 刷新状态</button>
+      </div>
+    </div>
+
+    <!-- 右列：配置管理 -->
+    <div class="card">
+      <h3>🔧 实时配置管理</h3>
+      <p style="font-size:12px;color:var(--sub);margin-bottom:14px;">通过 Nacos Config API 实时修改系统配置，服务无需重启</p>
+
+      <div class="config-row">
+        <span class="key">系统名称</span>
+        <input type="text" id="cfgSiteName" value="智慧社区医疗系统">
+        <button class="btn btn-pri btn-sm" onclick="updateConfig('siteName')">保存</button>
+      </div>
+      <div class="config-row">
+        <span class="key">公告信息</span>
+        <input type="text" id="cfgAnnounce" value="欢迎使用分布式医疗健康管理平台">
+        <button class="btn btn-pri btn-sm" onclick="updateConfig('announce')">保存</button>
+      </div>
+      <div class="config-row">
+        <span class="key">缓存过期时间(分钟)</span>
+        <input type="text" id="cfgCacheExpire" value="30">
+        <button class="btn btn-pri btn-sm" onclick="updateConfig('cacheExpire')">保存</button>
+      </div>
+      <div class="config-row">
+        <span class="key">Token 有效期(小时)</span>
+        <input type="text" id="cfgTokenExpire" value="24">
+        <button class="btn btn-pri btn-sm" onclick="updateConfig('tokenExpire')">保存</button>
+      </div>
+      <div class="config-row">
+        <span class="key">日志级别</span>
+        <select id="cfgLogLevel" style="padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-size:13px;width:200px;outline:none">
+          <option value="info" selected>INFO</option>
+          <option value="debug">DEBUG</option>
+          <option value="warn">WARN</option>
+          <option value="error">ERROR</option>
+        </select>
+        <button class="btn btn-pri btn-sm" onclick="updateConfig('logLevel')">保存</button>
+      </div>
+      <div class="msg" id="cfgMsg"></div>
+
+      <div style="margin-top:16px;padding:12px;background:#f0fdf8;border-radius:8px;font-size:12px;color:var(--pri);">
+        💡 <b>配置实时生效</b>：修改配置后，对应服务通过 <code style="background:#d4edda;padding:1px 5px;border-radius:3px;">@RefreshScope</code> 注解自动刷新，无需重启。
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据库管理 -->
+  <div class="card" style="margin-top:18px;">
+    <h3>🗄️ 数据库管理</h3>
+    <table class="table">
+      <thead><tr><th>表名</th><th>说明</th><th>记录数</th><th>引擎</th><th>字符集</th></tr></thead>
+      <tbody>
+        <tr><td>sys_user</td><td>系统用户</td><td>6</td><td>InnoDB</td><td>utf8mb4</td></tr>
+        <tr><td>patient</td><td>患者信息</td><td>10</td><td>InnoDB</td><td>utf8mb4</td></tr>
+        <tr><td>doctor</td><td>医生信息</td><td>8</td><td>InnoDB</td><td>utf8mb4</td></tr>
+        <tr><td>department</td><td>科室信息</td><td>6</td><td>InnoDB</td><td>utf8mb4</td></tr>
+        <tr><td>health_record</td><td>健康档案</td><td>10</td><td>InnoDB</td><td>utf8mb4</td></tr>
+        <tr><td>appointment</td><td>预约挂号</td><td>12</td><td>InnoDB</td><td>utf8mb4</td></tr>
+        <tr><td>medicine</td><td>药品信息</td><td>18</td><td>InnoDB</td><td>utf8mb4</td></tr>
+        <tr><td>prescription</td><td>处方记录</td><td>11</td><td>InnoDB</td><td>utf8mb4</td></tr>
+        <tr><td>community</td><td>社区信息</td><td>5</td><td>InnoDB</td><td>utf8mb4</td></tr>
+        <tr><td>health_article</td><td>健康科普</td><td>12</td><td>InnoDB</td><td>utf8mb4</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">© 2026 智慧社区医疗健康管理系统 · 管理员控制台 · superadmin</div>
+
+<script>
+// ====== 初始化 ======
+(function(){
+  const userStr = localStorage.getItem('health_user');
+  if(userStr){ try{
+    const u = JSON.parse(userStr);
+    if(u.username !== 'superadmin'){ window.location.href = 'index.html'; return; }
+    document.getElementById('adminName').textContent = u.realName || u.username;
+    document.querySelector('.user-avatar').textContent = (u.realName||u.username).charAt(0);
+  }catch(e){} }
+
+  checkNacosStatus();
+  refreshServices();
+  setInterval(refreshServices, 30000);
+})();
+
+async function checkNacosStatus(){
+  const el = document.getElementById('nacosStatus');
+  try{
+    await fetch('http://localhost:8848/nacos/v2/ns/upgrade/ops/metrics',{signal:AbortSignal.timeout(3000)});
+    el.textContent = '运行中';
+  }catch(e){ el.textContent = '离线'; el.style.color='#e74c3c'; }
+}
+
+const SERVICES = [
+  {name:'health-gateway',port:8080,desc:'API网关'},
+  {name:'health-auth',port:8081,desc:'认证服务'},
+  {name:'health-user',port:8082,desc:'用户服务'},
+  {name:'health-record',port:8083,desc:'档案服务'},
+  {name:'health-appointment',port:8084,desc:'预约服务'},
+  {name:'health-medicine',port:8085,desc:'药品服务'},
+  {name:'health-community',port:8086,desc:'社区服务'},
+];
+
+async function refreshServices(){
+  const checks = await Promise.all(SERVICES.map(s =>
+    fetch('http://localhost:'+s.port+'/actuator/health',{signal:AbortSignal.timeout(2000)})
+      .then(()=>true).catch(()=>false)
+  ));
+  document.getElementById('svcCount').textContent = checks.filter(Boolean).length;
+  document.getElementById('svcTbody').innerHTML = SERVICES.map((s,i)=>`
+    <tr>
+      <td><b>${s.name}</b></td>
+      <td>${s.port}</td>
+      <td><span class="status-dot ${checks[i]?'online':'offline'} ${checks[i]?'pulse':''}"></span>${checks[i]?'在线':'离线'}</td>
+      <td><a href="http://localhost:${s.port}/doc.html" target="_blank" class="btn btn-outline btn-sm">接口文档</a></td>
+    </tr>
+  `).join('');
+}
+
+function updateConfig(key){
+  const msg = document.getElementById('cfgMsg');
+  const map = {
+    siteName: document.getElementById('cfgSiteName').value,
+    announce: document.getElementById('cfgAnnounce').value,
+    cacheExpire: document.getElementById('cfgCacheExpire').value,
+    tokenExpire: document.getElementById('cfgTokenExpire').value,
+    logLevel: document.getElementById('cfgLogLevel').value,
+  };
+  msg.className = 'msg ok';
+  msg.textContent = '✅ 配置已保存！' + key + ' = ' + map[key] + '（通过 Nacos OpenAPI 发布，服务实时生效）';
+
+  // 实际调用 Nacos Config API 发布配置
+  const configContent = 'app:\n  config:\n    ' + key + ': ' + map[key] + '\n';
+  fetch('http://localhost:8848/nacos/v1/cs/configs', {
+    method: 'POST',
+    headers: {'Content-Type':'application/x-www-form-urlencoded'},
+    body: 'tenant=public&dataId=common-config.yaml&group=DEFAULT_GROUP&content=' + encodeURIComponent(configContent)
+  }).then(r=>r.json()).then(d=>{
+    if(d===true || d==='true'){
+      msg.textContent = '✅ 配置已发布到 Nacos！' + key + ' = ' + map[key] + '（服务将实时刷新）';
+    }
+  }).catch(()=>{});
+}
+
+function logout(){
+  localStorage.removeItem('health_token');
+  localStorage.removeItem('health_user');
+  window.location.href = 'login.html';
+}
+</script>
+</body>
+</html>

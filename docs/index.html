@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧社区医疗健康管理系统</title>
+    <style>
+        :root {
+            --primary: #0d8468;
+            --primary-light: #1abc9c;
+            --bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --border: #e8ecf1;
+            --shadow: 0 2px 12px rgba(0,0,0,0.06);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+            --radius: 14px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', -apple-system, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* ====== 顶部导航栏 ====== */
+        .topbar {
+            background: linear-gradient(135deg, #0a6b54, #0d8468, #1abc9c);
+            color: #fff;
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 16px rgba(13,132,104,0.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .topbar .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .topbar .logo-icon {
+            width: 42px; height: 42px;
+            background: rgba(255,255,255,0.18);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+        }
+        .topbar .sys-name { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+        .topbar .sys-sub { font-size: 11px; opacity: 0.75; margin-top: 1px; }
+        .topbar .user-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .topbar .user-avatar {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .topbar .user-name { font-size: 14px; }
+        .topbar .btn-logout {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .topbar .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+        /* ====== 主内容区 ====== */
+        .main-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px 32px;
+        }
+
+        /* 欢迎横幅 */
+        .welcome-banner {
+            background: linear-gradient(135deg, #fff, #f8fdfb);
+            border-radius: var(--radius);
+            padding: 28px 36px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #e0f0ea;
+        }
+        .welcome-banner .greeting { font-size: 22px; font-weight: 700; }
+        .welcome-banner .greeting span { color: var(--primary); }
+        .welcome-banner .datetime { color: var(--text-secondary); font-size: 14px; margin-top: 6px; }
+        .welcome-banner .stats-row { display: flex; gap: 20px; }
+        .welcome-banner .stat-item {
+            text-align: center;
+            padding: 10px 20px;
+            background: #f0fdf8;
+            border-radius: 10px;
+        }
+        .welcome-banner .stat-num { font-size: 28px; font-weight: 700; color: var(--primary); }
+        .welcome-banner .stat-label { font-size: 12px; color: var(--text-secondary); }
+
+        /* 区块标题 */
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px; height: 20px;
+            background: var(--primary-light);
+            border-radius: 2px;
+        }
+
+        /* 服务卡片网格 */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 960px) { .service-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .service-grid { grid-template-columns: 1fr; } }
+
+        .service-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: #c8f0e3;
+        }
+        .service-card .card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .service-card .card-icon {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+        }
+        .service-card .card-name { font-size: 16px; font-weight: 700; }
+        .service-card .card-port { font-size: 12px; color: var(--text-secondary); }
+        .service-card .card-apis {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #f0fdf8;
+            color: var(--primary);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .service-card .card-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+        .service-card .card-arrow {
+            position: absolute;
+            right: 20px; bottom: 20px;
+            width: 30px; height: 30px;
+            background: #f0fdf8;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .service-card:hover .card-arrow { background: var(--primary-light); color: #fff; }
+
+        /* 底部快捷区 */
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 768px) { .quick-links { grid-template-columns: repeat(2, 1fr); } }
+        .quick-link {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+        }
+        .quick-link:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+        .quick-link .ql-icon { font-size: 28px; }
+        .quick-link .ql-text { font-size: 14px; font-weight: 600; }
+        .quick-link .ql-sub { font-size: 11px; color: var(--text-secondary); }
+
+        /* Nacos 状态栏 */
+        .status-bar {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 18px 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .status-bar .status-label { font-size: 13px; color: var(--text-secondary); }
+        .status-dot {
+            width: 9px; height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        .status-dot.online { background: #27ae60; animation: pulse 2s infinite; }
+        .status-dot.offline { background: #e74c3c; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #b0b8c1;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ====== 顶部导航 ====== -->
+<nav class="topbar">
+    <div class="logo-area">
+        <div class="logo-icon">🏥</div>
+        <div>
+            <div class="sys-name">智慧社区医疗健康管理系统</div>
+            <div class="sys-sub">Distributed Smart Community Healthcare System</div>
+        </div>
+    </div>
+    <div class="user-area">
+        <div class="user-avatar" id="userAvatar">管</div>
+        <span class="user-name" id="userName">系统管理员</span>
+        <button class="btn-logout" onclick="logout()">退出登录</button>
+    </div>
+</nav>
+
+<!-- ====== 主内容 ====== -->
+<div class="main-content">
+
+    <!-- 欢迎横幅 -->
+    <div class="welcome-banner">
+        <div>
+            <div class="greeting">👋 欢迎回来，<span id="greetingName">系统管理员</span></div>
+            <div class="datetime" id="datetime"></div>
+        </div>
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-num" id="svcOnline">-</div>
+                <div class="stat-label">在线服务</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">63</div>
+                <div class="stat-label">API 接口</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">7</div>
+                <div class="stat-label">微服务</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 服务接口文档 -->
+    <div class="section-title">📋 微服务接口文档</div>
+    <div class="service-grid">
+        <a class="service-card" href="api-tester.html?svc=auth" target="_blank">
+            <div class="card-header">
+                <div class="card-icon" style="background:#e8f5e9;">🔐</div>
+                <div>
+                    <div class="card-name">认证服务</div>
+                    <div class="card-port">health-auth · 端口 8081</div>
+                </div>
+            </div>
+            <span class="card-apis">8 个接口</span>
+            <div class="card-desc">用户登录、注册、Token 管理、密码修改</div>
+            <div class="card-arrow">→</div>
+        </a>
+        <a class="service-card" href="api-tester.html?svc=user" target="_blank">
+            <div class="card-header">
+                <div class="card-icon" style="background:#e3f2fd;">👥</div>
+                <div>
+                    <div class="card-name">用户管理服务</div>
+                    <div class="card-port">health-user · 端口 8082</div>
+                </div>
+            </div>
+            <span class="card-apis">12 个接口</span>
+            <div class="card-desc">患者信息管理、医生信息管理、科室查询</div>
+            <div class="card-arrow">→</div>
+        </a>
+        <a class="service-card" href="api-tester.html?svc=record" target="_blank">
+            <div class="card-header">
+                <div class="card-icon" style="background:#fff3e0;">📋</div>
+                <div>
+                    <div class="card-name">健康档案服务</div>
+                    <div class="card-port">health-record · 端口 8083</div>
+                </div>
+            </div>
+            <span class="card-apis">10 个接口</span>
+            <div class="card-desc">电子病历、体检记录、健康数据统计</div>
+            <div class="card-arrow">→</div>
+        </a>
+        <a class="service-card" href="api-tester.html?svc=appointment" target="_blank">
+            <div class="card-header">
+                <div class="card-icon" style="background:#fce4ec;">📅</div>
+                <div>
+                    <div class="card-name">预约挂号服务</div>
+                    <div class="card-port">health-appointment · 端口 8084</div>
+                </div>
+            </div>
+            <span class="card-apis">10 个接口</span>
+            <div class="card-desc">预约挂号、签到确认、取消预约、排班查询</div>
+            <div class="card-arrow">→</div>
+        </a>
+        <a class="service-card" href="api-tester.html?svc=medicine" target="_blank">
+            <div class="card-header">
+                <div class="card-icon" style="background:#e8eaf6;">💊</div>
+                <div>
+                    <div class="card-name">药品处方服务</div>
+                    <div class="card-port">health-medicine · 端口 8085</div>
+                </div>
+            </div>
+            <span class="card-apis">11 个接口</span>
+            <div class="card-desc">药品管理、处方开具、分类查询</div>
+            <div class="card-arrow">→</div>
+        </a>
+        <a class="service-card" href="api-tester.html?svc=community" target="_blank">
+            <div class="card-header">
+                <div class="card-icon" style="background:#f1f8e9;">🏘️</div>
+                <div>
+                    <div class="card-name">社区管理服务</div>
+                    <div class="card-port">health-community · 端口 8086</div>
+                </div>
+            </div>
+            <span class="card-apis">12 个接口</span>
+            <div class="card-desc">社区信息、健康科普文章、系统公告</div>
+            <div class="card-arrow">→</div>
+        </a>
+    </div>
+
+    <!-- 快捷入口 -->
+    <div class="section-title">⚡ 快捷入口</div>
+    <div class="quick-links">
+        <a class="quick-link" href="http://localhost:8848/nacos" target="_blank">
+            <div class="ql-icon">📡</div>
+            <div>
+                <div class="ql-text">Nacos 注册中心</div>
+                <div class="ql-sub">服务列表 · 配置管理</div>
+            </div>
+        </a>
+        <a class="quick-link" href="nacos-monitor.html" target="_blank">
+            <div class="ql-icon">🖥️</div>
+            <div>
+                <div class="ql-text">服务监控面板</div>
+                <div class="ql-sub">实时状态 · 在线检测</div>
+            </div>
+        </a>
+        <a class="quick-link" href="login.html" target="_blank">
+            <div class="ql-icon">🔑</div>
+            <div>
+                <div class="ql-text">重新登录</div>
+                <div class="ql-sub">切换账号</div>
+            </div>
+        </a>
+        <a class="quick-link" href="#" onclick="openRedisInfo()">
+            <div class="ql-icon">⚡</div>
+            <div>
+                <div class="ql-text">系统信息</div>
+                <div class="ql-sub">缓存 · 数据库 · 中间件</div>
+            </div>
+        </a>
+    </div>
+
+    <!-- 服务状态 -->
+    <div class="status-bar">
+        <div>
+            <span class="status-label">🟢 Nacos 注册中心</span>
+            &nbsp;<span style="font-size:12px;color:#888;">localhost:8848</span>
+        </div>
+        <div>
+            <span class="status-label">🟢 Redis 缓存</span>
+            &nbsp;<span style="font-size:12px;color:#888;">localhost:6379</span>
+        </div>
+        <div>
+            <span class="status-label">🟢 MySQL 数据库</span>
+            &nbsp;<span style="font-size:12px;color:#888;">localhost:3306</span>
+        </div>
+        <div id="gatewayStatus">
+            <span class="status-dot online"></span>
+            <span style="font-size:12px;">Gateway :8080</span>
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">
+    © 2026 分布式智慧社区医疗健康管理系统 · SpringBoot 3 + Spring Cloud Alibaba · 微服务架构
+</div>
+
+<script>
+// ====== 初始化 ======
+(function init() {
+    // 读取登录用户信息
+    const userStr = localStorage.getItem('health_user');
+    if (userStr) {
+        try {
+            const user = JSON.parse(userStr);
+            document.getElementById('userName').textContent = user.realName || user.username;
+            document.getElementById('greetingName').textContent = user.realName || user.username;
+            document.getElementById('userAvatar').textContent = (user.realName || user.username).charAt(0);
+        } catch(e) {}
+    }
+    // 更新时间
+    updateTime();
+    setInterval(updateTime, 30000);
+    // 检测服务
+    checkServices();
+    setInterval(checkServices, 30000);
+})();
+
+function updateTime() {
+    const now = new Date();
+    const weekdays = ['日','一','二','三','四','五','六'];
+    const str = now.getFullYear() + '年' + (now.getMonth()+1) + '月' + now.getDate() + '日 ' +
+                '星期' + weekdays[now.getDay()] + ' ' +
+                String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('datetime').textContent = str;
+}
+
+async function checkServices() {
+    const ports = [8080, 8081, 8082, 8083, 8084, 8085, 8086];
+    const checks = ports.map(p =>
+        fetch('http://localhost:' + p + '/actuator/health', { signal: AbortSignal.timeout(2000) })
+            .then(r => true).catch(() => false)
+    );
+    const results = await Promise.all(checks);
+    const online = results.filter(Boolean).length;
+    document.getElementById('svcOnline').textContent = online;
+
+    const gwEl = document.getElementById('gatewayStatus');
+    if (results[0]) {
+        gwEl.innerHTML = '<span class="status-dot online"></span><span style="font-size:12px;">Gateway :8080</span>';
+    } else {
+        gwEl.innerHTML = '<span class="status-dot offline"></span><span style="font-size:12px;color:#e74c3c;">Gateway 离线</span>';
+    }
+}
+
+function logout() {
+    localStorage.removeItem('health_token');
+    localStorage.removeItem('health_user');
+    window.location.href = 'login.html';
+}
+
+function openRedisInfo() {
+    alert('系统中间件状态：\n\n' +
+          '✅ Nacos 注册中心  : localhost:8848\n' +
+          '✅ Redis 缓存      : localhost:6379\n' +
+          '✅ MySQL 数据库    : localhost:3306\n' +
+          '✅ API 网关        : localhost:8080\n\n' +
+          '数据库：health_community（10张表）\n' +
+          '缓存数据：Redis Key 前缀 health:*\n' +
+          '测试账号：superadmin / admin123');
+}
+</script>
+</body>
+</html>

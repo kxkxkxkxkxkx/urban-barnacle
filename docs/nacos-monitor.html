@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nacos 注册中心监控 - 智慧社区医疗系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; background: #f5f7fa; padding: 30px; }
+        .header {
+            text-align: center; margin-bottom: 30px;
+        }
+        .header h1 { color: #2c3e50; font-size: 26px; }
+        .header p { color: #95a5a6; font-size: 14px; margin-top: 6px; }
+        .stats {
+            display: flex; gap: 16px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap;
+        }
+        .stat-card {
+            background: #fff; border-radius: 12px; padding: 20px 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center; min-width: 140px;
+        }
+        .stat-card .num { font-size: 36px; font-weight: 700; color: #1abc9c; }
+        .stat-card .label { font-size: 13px; color: #888; margin-top: 4px; }
+        .service-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px; max-width: 1000px; margin: 0 auto;
+        }
+        .service-card {
+            background: #fff; border-radius: 12px; padding: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid #1abc9c;
+            transition: all 0.3s;
+        }
+        .service-card.offline { border-left-color: #e74c3c; opacity: 0.5; }
+        .service-card .name { font-size: 17px; font-weight: 600; color: #2c3e50; }
+        .service-card .port { font-size: 13px; color: #888; margin-top: 3px; }
+        .service-card .instances {
+            margin-top: 12px; font-size: 13px; color: #555;
+        }
+        .service-card .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 12px;
+            font-size: 11px; font-weight: 600;
+        }
+        .badge.online { background: #d4edda; color: #155724; }
+        .badge.offline { background: #f8d7da; color: #721c24; }
+        .refresh-bar {
+            text-align: center; margin-top: 24px;
+        }
+        .refresh-bar button {
+            padding: 10px 30px; background: #1abc9c; color: #fff;
+            border: none; border-radius: 8px; font-size: 14px; cursor: pointer;
+        }
+        .refresh-bar button:hover { background: #16a085; }
+        .refresh-bar .time { font-size: 12px; color: #aaa; margin-left: 12px; }
+        .demo-steps {
+            max-width: 1000px; margin: 30px auto; background: #fff;
+            border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .demo-steps h3 { color: #2c3e50; margin-bottom: 14px; }
+        .demo-steps ol { padding-left: 20px; line-height: 2; color: #555; font-size: 14px; }
+        .demo-steps code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>📡 Nacos 服务注册中心</h1>
+    <p>分布式智慧社区医疗健康管理系统 — 微服务实例监控</p>
+</div>
+
+<div class="stats" id="stats"></div>
+<div class="service-grid" id="serviceGrid"></div>
+<div class="refresh-bar">
+    <button onclick="refresh()">🔄 刷新状态</button>
+    <span class="time" id="refreshTime"></span>
+</div>
+
+<div class="demo-steps">
+    <h3>🎯 演示步骤（题目要求 6-7）</h3>
+    <ol>
+        <li><b>展示注册中心</b>：当前页面显示所有已注册的微服务实例</li>
+        <li><b>演示服务注销</b>：在终端中按 <code>Ctrl+C</code> 停掉某个服务 → 点击刷新 → 该服务变为 "离线" 状态</li>
+        <li><b>演示服务恢复</b>：重新启动该服务 → 点击刷新 → 服务恢复 "在线"</li>
+        <li><b>Nacos 控制台</b>：打开 <code>http://localhost:8848/nacos</code>（账号 nacos/nacos）查看服务列表</li>
+    </ol>
+</div>
+
+<script>
+const SERVICES = [
+    { name: 'health-gateway',      desc: 'API 网关',           port: 8080, path: '/actuator/health' },
+    { name: 'health-auth',         desc: '认证服务',           port: 8081, path: '/actuator/health' },
+    { name: 'health-user',         desc: '用户管理服务',       port: 8082, path: '/actuator/health' },
+    { name: 'health-record',       desc: '健康档案服务',       port: 8083, path: '/actuator/health' },
+    { name: 'health-appointment',  desc: '预约挂号服务',       port: 8084, path: '/actuator/health' },
+    { name: 'health-medicine',     desc: '药品处方服务',       port: 8085, path: '/actuator/health' },
+    { name: 'health-community',    desc: '社区管理服务',       port: 8086, path: '/actuator/health' },
+];
+
+async function checkService(svc) {
+    try {
+        const resp = await fetch(`http://localhost:${svc.port}${svc.path}`, {
+            signal: AbortSignal.timeout(3000)
+        });
+        return resp.ok;
+    } catch(e) {
+        return false;
+    }
+}
+
+async function refresh() {
+    const results = await Promise.all(SERVICES.map(async svc => ({
+        ...svc, online: await checkService(svc)
+    })));
+
+    const onlineCount = results.filter(s => s.online).length;
+    document.getElementById('stats').innerHTML = `
+        <div class="stat-card"><div class="num">${results.length}</div><div class="label">服务总数</div></div>
+        <div class="stat-card"><div class="num" style="color:#27ae60;">${onlineCount}</div><div class="label">在线服务</div></div>
+        <div class="stat-card"><div class="num" style="color:#e74c3c;">${results.length - onlineCount}</div><div class="label">离线服务</div></div>
+    `;
+
+    document.getElementById('serviceGrid').innerHTML = results.map(s => `
+        <div class="service-card ${s.online ? '' : 'offline'}">
+            <div class="name">${s.name}</div>
+            <div class="port">${s.desc} · 端口 ${s.port}</div>
+            <div class="instances">
+                <span class="badge ${s.online ? 'online' : 'offline'}">${s.online ? '🟢 在线' : '🔴 离线'}</span>
+                ${s.online ? '<span style="margin-left:8px;font-size:12px;color:#888;">健康实例: 1</span>' : '<span style="margin-left:8px;font-size:12px;color:#e74c3c;">健康实例: 0</span>'}
+            </div>
+        </div>
+    `).join('');
+
+    const now = new Date().toLocaleTimeString();
+    document.getElementById('refreshTime').textContent = `最后刷新：${now}`;
+}
+
+refresh();
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>

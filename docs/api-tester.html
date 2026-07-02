@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API 接口调试 - 智慧社区医疗系统</title>
+<style>
+:root{--pri:#0d8468;--pri-light:#1abc9c;--bg:#f0f4f8;--card:#fff;--text:#2c3e50;--sub:#7f8c8d;--border:#e8ecf1;--danger:#e74c3c;--warn:#f39c12;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:var(--bg);min-height:100vh}
+.topbar{background:linear-gradient(135deg,#0a6b54,#0d8468,#1abc9c);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.15)}
+.topbar .left{display:flex;align-items:center;gap:12px}
+.topbar .back-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;text-decoration:none;transition:all 0.2s}
+.topbar .back-btn:hover{background:rgba(255,255,255,0.25)}
+.topbar h1{font-size:17px;font-weight:700}
+.main{max-width:1200px;margin:0 auto;padding:20px 24px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.tab{padding:10px 20px;border-radius:20px;border:2px solid var(--border);background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:var(--text);transition:all 0.2s;white-space:nowrap}
+.tab:hover{border-color:var(--pri-light);color:var(--pri)}
+.tab.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tab .badge{display:inline-block;background:rgba(255,255,255,0.3);padding:1px 7px;border-radius:10px;font-size:11px;margin-left:4px}
+.tab.active .badge{background:rgba(255,255,255,0.25)}
+.panel{display:none}
+.panel.active{display:block}
+.api-card{background:var(--card);border-radius:var(--radius);margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,0.05);overflow:hidden;border:1px solid var(--border);transition:all 0.2s}
+.api-card:hover{border-color:#c8f0e3}
+.api-summary{display:flex;align-items:center;padding:14px 18px;cursor:pointer;gap:14px;user-select:none}
+.api-method{font-weight:700;font-size:12px;padding:4px 10px;border-radius:6px;min-width:52px;text-align:center}
+.method-get{background:#e3f2fd;color:#1976d2}
+.method-post{background:#e8f5e9;color:#2e7d32}
+.method-put{background:#fff3e0;color:#e65100}
+.method-delete{background:#fce4ec;color:#c62828}
+.api-path{font-family:'SF Mono','Consolas',monospace;font-size:14px;font-weight:600;color:var(--text);flex:1}
+.api-summary .api-desc{font-size:12px;color:var(--sub)}
+.api-expand{font-size:12px;color:var(--sub);transition:transform 0.3s}
+.api-card.open .api-expand{transform:rotate(180deg)}
+.api-body{display:none;padding:0 18px 18px 18px;border-top:1px solid var(--border)}
+.api-card.open .api-body{display:block}
+.api-body .row{display:flex;gap:12px;margin-top:12px;align-items:flex-end;flex-wrap:wrap}
+.api-body .field{flex:1;min-width:180px}
+.api-body label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px;font-weight:600}
+.api-body input,.api-body textarea,.api-body select{width:100%;padding:10px 12px;border:2px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;outline:none;transition:border 0.2s;background:#fafbfc}
+.api-body input:focus,.api-body textarea:focus,.api-body select:focus{border-color:var(--pri-light);background:#fff}
+.api-body textarea{min-height:70px;resize:vertical}
+.btn-send{padding:10px 24px;background:linear-gradient(135deg,var(--pri-light),var(--pri));color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;transition:all 0.2s}
+.btn-send:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(26,188,156,0.4)}
+.btn-send:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+.response-box{margin-top:10px;background:#1e272e;color:#d2dae2;border-radius:8px;padding:14px;font-family:'SF Mono','Consolas',monospace;font-size:12px;max-height:300px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;display:none}
+.response-box.show{display:block}
+.response-box.success{border-left:3px solid #27ae60}
+.response-box.error{border-left:3px solid var(--danger)}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.url-hint{font-size:11px;color:#aaa;margin-top:4px}
+.empty-state{text-align:center;padding:60px 20px;color:var(--sub)}
+.empty-state .icon{font-size:48px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="left">
+    <a href="index.html" class="back-btn">← 返回主界面</a>
+    <h1>🔧 API 接口调试平台</h1>
+  </div>
+  <span style="font-size:13px;opacity:0.8" id="topbarInfo"></span>
+</div>
+
+<div class="main">
+  <div class="tabs" id="tabs"></div>
+  <div id="panels"></div>
+</div>
+
+<script>
+// ====== API 定义 ======
+const SERVICES = [
+  { id:'auth', name:'认证服务', port:8081, icon:'🔐', apis:[
+    {method:'POST',path:'/auth/login',desc:'用户登录',body:'{"username":"superadmin","password":"admin123"}',qs:''},
+    {method:'POST',path:'/auth/register',desc:'用户注册',body:'{"username":"newuser","password":"123456","realName":"新用户","phone":"13900001111"}',qs:''},
+    {method:'POST',path:'/auth/logout',desc:'退出登录',body:'',qs:'',hdr:'Authorization:Bearer TOKEN'},
+    {method:'GET',path:'/auth/user/info',desc:'获取用户信息',body:'',qs:'userId=1'},
+    {method:'PUT',path:'/auth/user/password',desc:'修改密码',body:'',qs:'userId=1&oldPwd=admin123&newPwd=123456'},
+    {method:'POST',path:'/auth/token/refresh',desc:'刷新Token',body:'',qs:'',hdr:'Authorization:Bearer TOKEN'},
+    {method:'DELETE',path:'/auth/user/{id}',desc:'删除用户',body:'',qs:'',hdr:'Authorization:Bearer TOKEN',pathHint:'将 {id} 替换为用户ID'},
+    {method:'GET',path:'/auth/captcha',desc:'获取验证码',body:'',qs:''},
+  ]},
+  { id:'user', name:'用户服务', port:8082, icon:'👥', apis:[
+    {method:'GET',path:'/user/patients',desc:'分页查询患者',body:'',qs:'current=1&size=5&name=张'},
+    {method:'GET',path:'/user/patients/all',desc:'查询全部患者',body:'',qs:''},
+    {method:'GET',path:'/user/patients/{id}',desc:'患者详情',body:'',qs:'',pathHint:'替换 {id}: 1=张建国 2=李秀英 3=王小刚 4=赵丽华 5=刘小明'},
+    {method:'POST',path:'/user/patients',desc:'新增患者',body:'{"name":"新患者","gender":1,"age":30,"phone":"13600000001","address":"测试地址","bloodType":"O"}',qs:''},
+    {method:'PUT',path:'/user/patients/{id}',desc:'更新患者',body:'{"name":"已更新患者","phone":"13611111111"}',qs:'',pathHint:'替换 {id} 为患者ID'},
+    {method:'DELETE',path:'/user/patients/{id}',desc:'删除患者',body:'',qs:'',pathHint:'替换 {id} 为要删除的患者ID'},
+    {method:'GET',path:'/user/doctors',desc:'分页查询医生',body:'',qs:'current=1&size=5&name=王'},
+    {method:'GET',path:'/user/doctors/{id}',desc:'医生详情',body:'',qs:'',pathHint:'替换 {id}: 1=张伟 2=李芳 3=王芳 4=刘伟 5=陈静'},
+    {method:'POST',path:'/user/doctors',desc:'新增医生',body:'{"name":"新医生","gender":1,"phone":"13600000002","title":"住院医师","specialty":"内科","departmentId":1}',qs:''},
+    {method:'PUT',path:'/user/doctors/{id}',desc:'更新医生',body:'{"title":"主任医师"}',qs:'',pathHint:'替换 {id} 为医生ID'},
+    {method:'DELETE',path:'/user/doctors/{id}',desc:'删除医生',body:'',qs:'',pathHint:'替换 {id} 为医生ID'},
+    {method:'GET',path:'/user/doctors/department/{deptId}',desc:'按科室查医生',body:'',qs:'',pathHint:'替换 {deptId}: 1=内科 2=外科 3=儿科 4=妇产科 5=中医科 6=口腔科'},
+  ]},
+  { id:'record', name:'档案服务', port:8083, icon:'📋', apis:[
+    {method:'GET',path:'/record',desc:'分页查询档案',body:'',qs:'current=1&size=5&patientId=1'},
+    {method:'GET',path:'/record/{id}',desc:'档案详情',body:'',qs:'',pathHint:'替换 {id}: 1-10 为档案ID'},
+    {method:'POST',path:'/record',desc:'新增档案',body:'{"patientId":1,"doctorId":1,"diagnosis":"感冒","symptoms":"咳嗽流涕","treatment":"多喝热水休息","advice":"注意保暖","height":"172","weight":"77","bloodPressure":"120/80","temperature":"37.0"}',qs:''},
+    {method:'PUT',path:'/record/{id}',desc:'更新档案',body:'{"diagnosis":"已好转","advice":"继续观察"}',qs:'',pathHint:'替换 {id} 为档案ID'},
+    {method:'DELETE',path:'/record/{id}',desc:'删除档案',body:'',qs:'',pathHint:'替换 {id} 为档案ID'},
+    {method:'GET',path:'/record/patient/{patientId}',desc:'按患者查档案',body:'',qs:'',pathHint:'替换 {patientId}: 1-10'},
+    {method:'GET',path:'/record/statistics',desc:'档案统计',body:'',qs:''},
+    {method:'POST',path:'/record/checkup',desc:'新增体检记录',body:'{"patientId":2,"doctorId":1,"diagnosis":"年度体检","height":"160","weight":"62","bloodPressure":"126/80","temperature":"36.5"}',qs:''},
+    {method:'PUT',path:'/record/checkup/{id}',desc:'更新体检记录',body:'{"height":"161","weight":"61"}',qs:'',pathHint:'替换 {id} 为体检记录ID'},
+    {method:'DELETE',path:'/record/checkup/{id}',desc:'删除体检记录',body:'',qs:'',pathHint:'替换 {id} 为体检记录ID'},
+  ]},
+  { id:'appointment', name:'预约服务', port:8084, icon:'📅', apis:[
+    {method:'GET',path:'/appointment',desc:'分页查询预约',body:'',qs:'current=1&size=5'},
+    {method:'GET',path:'/appointment/{id}',desc:'预约详情',body:'',qs:'',pathHint:'替换 {id}: 1-12 为预约ID'},
+    {method:'POST',path:'/appointment',desc:'新增预约',body:'{"patientId":1,"doctorId":1,"departmentId":1,"appointDate":"2026-07-10","startTime":"09:00:00","endTime":"09:30:00","timeSlot":1,"description":"复诊"}',qs:''},
+    {method:'PUT',path:'/appointment/{id}',desc:'更新预约',body:'{"description":"加急复诊"}',qs:'',pathHint:'替换 {id} 为预约ID'},
+    {method:'DELETE',path:'/appointment/{id}',desc:'删除预约',body:'',qs:'',pathHint:'替换 {id} 为预约ID'},
+    {method:'GET',path:'/appointment/doctor/{doctorId}',desc:'按医生查预约',body:'',qs:'',pathHint:'替换 {doctorId}: 1-8'},
+    {method:'GET',path:'/appointment/patient/{patientId}',desc:'按患者查预约',body:'',qs:'',pathHint:'替换 {patientId}: 1-10'},
+    {method:'GET',path:'/appointment/schedule',desc:'排班查询',body:'',qs:'doctorId=1&date=2026-07-03'},
+    {method:'POST',path:'/appointment/cancel/{id}',desc:'取消预约',body:'',qs:'',pathHint:'替换 {id} 为要取消的预约ID'},
+    {method:'PUT',path:'/appointment/confirm/{id}',desc:'确认签到',body:'',qs:'',pathHint:'替换 {id} 为要签到的预约ID'},
+  ]},
+  { id:'medicine', name:'药品服务', port:8085, icon:'💊', apis:[
+    {method:'GET',path:'/medicine',desc:'分页查询药品',body:'',qs:'current=1&size=10&name='},
+    {method:'GET',path:'/medicine/{id}',desc:'药品详情',body:'',qs:'',pathHint:'替换 {id}: 1-18 为药品ID'},
+    {method:'POST',path:'/medicine',desc:'新增药品',body:'{"name":"板蓝根颗粒","code":"BLG-001","category":"中成药","specification":"10g*20袋","manufacturer":"白云山","price":15.00,"stock":1000,"unit":"盒","efficacy":"清热解毒"}',qs:''},
+    {method:'PUT',path:'/medicine/{id}',desc:'更新药品',body:'{"price":16.00,"stock":1200}',qs:'',pathHint:'替换 {id} 为药品ID'},
+    {method:'DELETE',path:'/medicine/{id}',desc:'删除药品',body:'',qs:'',pathHint:'替换 {id} 为药品ID'},
+    {method:'GET',path:'/medicine/category/{catId}',desc:'按分类查询',body:'',qs:'',pathHint:'分类: 心血管/内分泌/抗过敏/抗生素/解热镇痛/维生素/消化系统/中成药'},
+    {method:'POST',path:'/prescription',desc:'新增处方',body:'{"patientId":1,"doctorId":1,"medicineId":1,"medicineName":"硝苯地平控释片","dosage":"30mg","usageMethod":"口服","frequency":"每日1次","days":30,"quantity":30}',qs:''},
+    {method:'GET',path:'/prescription/{id}',desc:'处方详情',body:'',qs:'',pathHint:'替换 {id}: 1-11 为处方ID'},
+    {method:'PUT',path:'/prescription/{id}',desc:'更新处方',body:'{"dosage":"60mg","remark":"剂量加倍"}',qs:'',pathHint:'替换 {id} 为处方ID'},
+    {method:'DELETE',path:'/prescription/{id}',desc:'删除处方',body:'',qs:'',pathHint:'替换 {id} 为处方ID'},
+    {method:'GET',path:'/prescription/patient/{patientId}',desc:'按患者查处方',body:'',qs:'',pathHint:'替换 {patientId}: 1-10'},
+  ]},
+  { id:'community', name:'社区服务', port:8086, icon:'🏘️', apis:[
+    {method:'GET',path:'/community',desc:'分页查询社区',body:'',qs:'current=1&size=5'},
+    {method:'GET',path:'/community/{id}',desc:'社区详情',body:'',qs:'',pathHint:'替换 {id}: 1=阳光社区 2=翠园社区 3=明珠社区 4=和谐社区 5=幸福社区'},
+    {method:'POST',path:'/community',desc:'新增社区',body:'{"name":"新兴社区","address":"北京市丰台区","phone":"010-2006","adminName":"钱管理","residentCount":3000}',qs:''},
+    {method:'PUT',path:'/community/{id}',desc:'更新社区',body:'{"phone":"010-2999","residentCount":5200}',qs:'',pathHint:'替换 {id} 为社区ID'},
+    {method:'DELETE',path:'/community/{id}',desc:'删除社区',body:'',qs:'',pathHint:'替换 {id} 为社区ID'},
+    {method:'GET',path:'/community/article',desc:'分页查询文章',body:'',qs:'current=1&size=5&category=health'},
+    {method:'GET',path:'/community/article/{id}',desc:'文章详情',body:'',qs:'',pathHint:'替换 {id}: 1-12 为文章ID'},
+    {method:'POST',path:'/community/article',desc:'发布文章',body:'{"title":"测试文章","content":"文章内容","summary":"摘要","category":"health"}',qs:''},
+    {method:'PUT',path:'/community/article/{id}',desc:'更新文章',body:'{"title":"已更新的标题"}',qs:'',pathHint:'替换 {id} 为文章ID'},
+    {method:'DELETE',path:'/community/article/{id}',desc:'删除文章',body:'',qs:'',pathHint:'替换 {id} 为文章ID'},
+    {method:'GET',path:'/community/notice',desc:'公告列表',body:'',qs:''},
+  ]}
+];
+
+// ====== 渲染 ======
+const tabsEl = document.getElementById('tabs');
+const panelsEl = document.getElementById('panels');
+
+let activeSvc = SERVICES[0].id;
+let openCards = {};
+
+SERVICES.forEach((svc, i) => {
+  // Tab
+  const tab = document.createElement('button');
+  tab.className = 'tab' + (i === 0 ? ' active' : '');
+  tab.innerHTML = svc.icon + ' ' + svc.name + '<span class="badge">' + svc.apis.length + '</span>';
+  tab.onclick = () => switchTab(svc.id);
+  tab.id = 'tab-' + svc.id;
+  tabsEl.appendChild(tab);
+
+  // Panel
+  const panel = document.createElement('div');
+  panel.className = 'panel' + (i === 0 ? ' active' : '');
+  panel.id = 'panel-' + svc.id;
+
+  svc.apis.forEach((api, j) => {
+    const card = document.createElement('div');
+    card.className = 'api-card';
+    if (j === 0) card.classList.add('open');
+    card.id = svc.id + '-' + j;
+
+    const mClass = 'method-' + api.method.toLowerCase();
+    const pathDisplay = api.path.replace(/\{(\w+)\}/g, '<span style="color:#e67e22">{$1}</span>');
+
+    card.innerHTML = `
+      <div class="api-summary" onclick="toggleCard('${svc.id}-${j}')">
+        <span class="api-method ${mClass}">${api.method}</span>
+        <span class="api-path">${pathDisplay}</span>
+        <span class="api-desc">${api.desc}</span>
+        <span class="api-expand">▼</span>
+      </div>
+      <div class="api-body">
+        ${api.pathHint ? '<div style="font-size:12px;color:#e67e22;margin:10px 0;padding:8px 12px;background:#fffdf5;border-radius:6px;">💡 '+api.pathHint+'</div>' : ''}
+        <div class="row">
+          ${api.qs !== undefined ? '<div class="field"><label>Query 参数</label><input type="text" id="qs-'+svc.id+'-'+j+'" value="'+api.qs+'" placeholder="key=value&key2=value2"></div>' : ''}
+          ${api.body !== undefined ? '<div class="field"><label>请求体 (JSON)</label><textarea id="body-'+svc.id+'-'+j+'">'+api.body+'</textarea></div>' : ''}
+          ${api.hdr ? '<div class="field"><label>请求头</label><input type="text" id="hdr-'+svc.id+'-'+j+'" value="'+api.hdr+'"></div>' : ''}
+          <button class="btn-send" onclick="sendApi('${svc.id}',${j},${svc.port})">▶ 发送请求</button>
+        </div>
+        <div class="url-hint" id="url-${svc.id}-${j}">${getFullUrl(svc.port, api)}</div>
+        <div class="response-box" id="resp-${svc.id}-${j}"></div>
+      </div>
+    `;
+    panel.appendChild(card);
+  });
+  panelsEl.appendChild(panel);
+});
+
+function getFullUrl(port, api) {
+  let path = api.path;
+  if (api.qs && !path.includes('{')) {
+    const qsParts = api.qs.split('&').filter(p => p && !p.endsWith('='));
+    if (qsParts.length > 0) path += '?' + qsParts.join('&');
+  }
+  return '📍 http://localhost:' + port + path;
+}
+
+function switchTab(id) {
+  activeSvc = id;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.getElementById('topbarInfo').textContent = SERVICES.find(s => s.id === id).icon + ' ' + SERVICES.find(s => s.id === id).name + ' · 端口 ' + SERVICES.find(s => s.id === id).port;
+}
+
+function toggleCard(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+async function sendApi(svcId, idx, port) {
+  const svc = SERVICES.find(s => s.id === svcId);
+  const api = svc.apis[idx];
+  const respEl = document.getElementById('resp-' + svcId + '-' + idx);
+  const btn = document.querySelector('#panel-' + svcId + ' #resp-' + svcId + '-' + idx).previousElementSibling.previousElementSibling;
+
+  respEl.className = 'response-box show';
+  respEl.textContent = '⏳ 请求中...';
+  respEl.style.borderLeftColor = '#f39c12';
+
+  let path = api.path;
+  const qsInput = document.getElementById('qs-' + svcId + '-' + idx);
+  const bodyInput = document.getElementById('body-' + svcId + '-' + idx);
+  const hdrInput = document.getElementById('hdr-' + svcId + '-' + idx);
+
+  // 替换路径参数为用户输入或默认值
+  path = path.replace(/\{(\w+)\}/g, (match, name) => {
+    const defaults = { id:'1', patientId:'1', doctorId:'1', deptId:'1', catId:'心血管', userId:'1' };
+    return defaults[name] || '1';
+  });
+
+  let qs = qsInput ? qsInput.value : '';
+  if (qs && !qs.startsWith('?')) qs = '?' + qs;
+
+  const url = 'http://localhost:' + port + path + qs;
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (hdrInput && hdrInput.value) {
+    hdrInput.value.split(';').forEach(h => {
+      const [k, v] = h.split(':');
+      if (k && v) headers[k.trim()] = v.trim();
+    });
+  }
+
+  const options = { method: api.method, headers };
+  if (bodyInput && bodyInput.value && api.method !== 'GET') {
+    try { options.body = bodyInput.value; } catch(e) {}
+  }
+
+  const start = Date.now();
+  try {
+    const resp = await fetch(url, options);
+    const text = await resp.text();
+    const ms = Date.now() - start;
+    let formatted;
+    try { formatted = JSON.stringify(JSON.parse(text), null, 2); } catch(e) { formatted = text; }
+    respEl.textContent = '✅ HTTP ' + resp.status + ' (' + ms + 'ms)\n\n' + formatted;
+    respEl.style.borderLeftColor = resp.ok ? '#27ae60' : '#e74c3c';
+    respEl.className = 'response-box show ' + (resp.ok ? 'success' : 'error');
+  } catch(err) {
+    respEl.textContent = '❌ 请求失败\n\n' + err.message + '\n\n请检查服务是否启动：端口 ' + port;
+    respEl.style.borderLeftColor = '#e74c3c';
+    respEl.className = 'response-box show error';
+  }
+
+  // 更新 URL 提示
+  document.getElementById('url-' + svcId + '-' + idx).textContent = '📍 ' + url;
+}
+
+// Init
+document.getElementById('topbarInfo').textContent = SERVICES[0].icon + ' ' + SERVICES[0].name + ' · 端口 ' + SERVICES[0].port;
+
+// 支持 URL 参数预选：api-tester.html?svc=auth
+const urlParams = new URLSearchParams(window.location.search);
+const svcParam = urlParams.get('svc');
+if (svcParam) {
+  const found = SERVICES.find(s => s.id === svcParam);
+  if (found) switchTab(found.id);
+}
+</script>
+</body>
+</html>

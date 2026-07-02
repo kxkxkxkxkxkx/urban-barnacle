@@ -1,0 +1,73 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: health-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        namespace: public
+      config:
+        server-addr: localhost:8848
+        file-extension: yaml
+        namespace: public
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # 认证服务
+        - id: health-auth
+          uri: lb://health-auth
+          predicates:
+            - Path=/auth/**
+        # 用户服务
+        - id: health-user
+          uri: lb://health-user
+          predicates:
+            - Path=/user/**
+        # 健康档案服务
+        - id: health-record
+          uri: lb://health-record
+          predicates:
+            - Path=/record/**
+        # 预约服务
+        - id: health-appointment
+          uri: lb://health-appointment
+          predicates:
+            - Path=/appointment/**
+        # 药品服务
+        - id: health-medicine
+          uri: lb://health-medicine
+          predicates:
+            - Path=/medicine/**,/prescription/**
+        # 社区服务
+        - id: health-community
+          uri: lb://health-community
+          predicates:
+            - Path=/community/**
+
+# Knife4j 网关聚合配置
+knife4j:
+  gateway:
+    enabled: true
+    strategy: discover
+    discover:
+      enabled: true
+      version: openapi3
+
+logging:
+  level:
+    com.health: debug
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
